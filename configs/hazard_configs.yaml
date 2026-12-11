@@ -1,0 +1,19 @@
+# large, persistent hazard
+Slowfire:
+  spawnProb: 1
+  baseStuckProb: 0.35
+  dirSpreadProbs: [0.45, 0.45, 0.45, 0.45]
+  growthTime: 10
+  stableTime: 16
+  f_inc_coeff: [0.6, 1.3]
+  f_dec_coeff: [0.3, 1.12]
+
+# dangerous directional hazard
+Wildfire:
+  spawnProb: 1
+  baseStuckProb: 0.6
+  dirSpreadProbs: [0.95, 0.8, 0.25, 0.1]
+  growthTime: 10
+  stableTime: 14
+  f_inc_coeff: [0.8, 1.3]
+  f_dec_coeff: [0.35, 1.1]
