@@ -32,7 +32,7 @@ class HazardConfig:
             base_stuck_prob=cfg["baseStuckProb"],
             dir_spread_probs=cfg["dirSpreadProbs"],
             f_inc_coeff=cfg["f_inc_coeff"],
-            f_dec_coeff=cfg["f_inc_coeff"],
+            f_dec_coeff=cfg["f_dec_coeff"],
             growth_time=cfg["growthTime"],
             stable_time=cfg["stableTime"]
         )

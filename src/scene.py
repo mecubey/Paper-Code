@@ -1,0 +1,34 @@
+from .mapf_utils import (Position,
+                         Positions)
+from pathlib import Path
+from .space import Space
+
+class Scene:
+    """
+    A scene file contains a list of each agent and its'...
+        - start position
+        - goal position
+        - optimal path length (in an 8-connected grid)
+    Therefore, the number of lines equals the number of agents.
+    """
+    def __init__(self, path: Path) -> None:
+        self.all_start_positions: Positions = []
+        self.all_goal_positions: Positions = []
+        self.max_num_agents: int = 0
+
+        # read scenario file
+        with path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+
+                if not line or line.startswith("version"):
+                    continue
+
+                parts = line.split()
+
+                start: Position = (int(parts[5]), int(parts[4]))
+                goal: Position = (int(parts[7]), int(parts[6]))
+
+                self.all_start_positions.add(start)
+                self.all_goal_positions.add(goal)
+        self.max_num_agents = len(self.all_start_positions)

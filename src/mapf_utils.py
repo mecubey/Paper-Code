@@ -1,17 +1,18 @@
 from enum import Enum
 from pathlib import Path
 from pprint import pprint # NOTE: just for testing purposes. remove later!
-import random as rng
+import random
 
 # GENERAL
 seed = 0
-rng.seed(seed)
+random.seed(seed)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+SCENE_DIR = BASE_DIR / "scenes"
 HAZARD_CONFIGS = BASE_DIR / "configs" / "hazard_configs.yaml"
-
+MAX_NUM_SCENES = 25
 MAPS_DIR = BASE_DIR / "maps"
+
 def get_map_path(map_name: str) -> Path:
     path = MAPS_DIR / f"{map_name}.map"
 
@@ -20,8 +21,14 @@ def get_map_path(map_name: str) -> Path:
 
     return path
 
-def gen_pos(xlim: int, ylim):
-    return (rng.randint(0, xlim-1), rng.randint(0, ylim-1))
+def get_scenario_path(scene_name: str) -> Path:
+    map_name, scenetype, scene_id = scene_name.rsplit("-", 2)
+    path = SCENE_DIR / f"{map_name}/scen-{scenetype}/{map_name}-{scenetype}-{scene_id}.scen"
+
+    if not path.exists():
+        raise FileNotFoundError(f"Scenario not found: {scene_name}")
+
+    return path
 
 # SPACE
 class TILE(Enum):
@@ -54,6 +61,8 @@ class ACTION(Enum):
     DOWN = 2
     LEFT = 3
     STAY = 4
+
+ACTIONS = list[ACTION]
 
 ACT_TO_POS = {
     ACTION.UP: (0, -1),

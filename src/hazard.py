@@ -2,24 +2,28 @@ from .space import Space
 from .hazard_config import HazardConfig
 from .mapf_utils import (Position,
                          Positions,
-                         rng,
-                         TILE)
+                         TILE,
+                         DMG_TYPE)
 from copy import deepcopy
+import random
 
 class Hazard:
-    def __init__(self, space: Space, config: HazardConfig, dmg_type: str):
+    def __init__(self, space: Space, config: HazardConfig, dmg_type: DMG_TYPE):
         self.hazard_space = deepcopy(space)
         self.config = config
         self.occupied_tiles: Positions = set()
         self.fronts: list[Positions] = []
         self.spread_progress = 0
         self.stable_progress = 0
+        self.rng: random.Random = random.Random()
+        self.rng.setstate(random.getstate())
         self.dmg_type = dmg_type
 
     def step(self):
         # only one hazard at a time can spread
         if len(self.occupied_tiles) == 0:
             self.spawn()
+            return
 
         done_spreading = self.spread_progress >= self.config.growth_time
 
@@ -40,8 +44,9 @@ class Hazard:
 
             if len(self.occupied_tiles) == 0:
                 self.reset()
-
-        self.stable_progress += 1
+                return
+        else:    
+            self.stable_progress += 1
 
     def spread(self):
         """
@@ -54,7 +59,7 @@ class Hazard:
             for action, neighbour in neighbours:
                 if self.on_hazard(neighbour):
                     continue
-                if rng.random > self.config.dir_spread_probs[action.value]:
+                if self.rng.random() > self.config.dir_spread_probs[action.value]:
                     continue
                 newly_occupied_tiles.add(neighbour)
                 self.hazard_space.set_tile(neighbour, TILE.HAZARD)
@@ -62,10 +67,13 @@ class Hazard:
         self.fronts.append(newly_occupied_tiles)
 
     def spawn(self):
-        if rng.random() > self.config.spawn_prob:
+        if self.rng.random() > self.config.spawn_prob:
             return
 
-        spawn_pos: Position = rng.choice(self.hazard_space.free_tiles)
+        assert len(self.hazard_space.free_tiles) > 0
+
+        spawn_pos: Position = self.rng.choice(self.hazard_space.free_tiles)
+        self.occupied_tiles.add(spawn_pos)
         self.fronts.append(set([spawn_pos]))
         self.hazard_space.set_tile(spawn_pos, TILE.HAZARD)
 
@@ -77,3 +85,14 @@ class Hazard:
 
     def on_hazard(self, pos: Position):
         return self.hazard_space.get_tile(pos) == TILE.HAZARD
+
+    def calc_inc_dmg(self, dmg: float):
+        return self.config.calc_inc_dmg(self.dmg_type, dmg)
+
+    def calc_dec_dmg(self, dmg: float):
+        return self.config.calc_dec_dmg(self.dmg_type, dmg)
+
+    def is_stuck(self, pos: Position) -> bool:
+        if self.on_hazard(pos) and self.rng.random() < self.config.base_stuck_prob:
+            return True
+        return False

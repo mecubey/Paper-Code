@@ -35,21 +35,22 @@ class Space:
             for y, col_char in enumerate(row_char):
                 if col_char == "@":
                     self.field[x][y] = TILE.WALL
+                else:
                     self.free_tiles.add((x, y))
 
-    def set_tile(self, pos: Positions, type: TILE):
+    def set_tile(self, pos: Position, type: TILE):
         self.field[pos[0]][pos[1]] = type
 
     def get_tile(self, pos: Position):
         return self.field[pos[0]][pos[1]]
 
     def inside_field(self, pos: Position):
-        return 0 <= pos[0] < self.width and 0 <= pos[1] < self.height
+        return 0 <= pos[0] < self.height and 0 <= pos[1] < self.width
 
     def on_wall(self, pos: Position):
         return self.get_tile(pos) == TILE.WALL
 
-    def get_neighbours_at(self, pos: Positions):
+    def get_neighbours_at(self, pos: Position):
         """
         Returns a set of (action, new_position) tuples where each tuple
         indicates to what new position it'd result in if "action"

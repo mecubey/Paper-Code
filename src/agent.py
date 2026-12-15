@@ -6,13 +6,13 @@ from .mapf_utils import (Position,
                          BASE_DMG,
                          MAX_DMG)
 from copy import deepcopy
+from math import ceil
 
 class Agent:
     def __init__(self, *,
                  id: int,
                  start_pos: Position,
-                 goal_pos: Position,
-                 stuck_prob: float):
+                 goal_pos: Position):
         self.id = id
         self.initial_pos = deepcopy(start_pos)
         self.current_pos = deepcopy(start_pos)
@@ -20,29 +20,35 @@ class Agent:
 
         # hazard attributes
         self.damage = 0
-        self.stuck_duration = 0
+        self.freeze_duration = 0
 
-        # NOTE: this is a simplifying assumption.
-        #       for future work, maybe implement online hazard estimation methods?
-        self.stuck_prob = stuck_prob
+    def freeze(self):
+        """
+        Freeze duration is calculated as ceil(freeze_duration).
+        """
+        self.freeze_duration = ceil(self.damage)
 
-    def move_agent(self, action: ACTION):
-        # decay stuck duration before every action
-        # NOTE: this way, even if the agent gets stuck again,
-        #       the dmg will always decay by at least 1
-        self.stuck_duration = max(0, self.stuck_duration-1)
+    def decay_freeze(self):
+        """
+        If an agent is stuck for some duration, this method reduces
+        that duration by 1. Minimum is always 0.
+        """
+        self.freeze_duration = max(0, self.freeze_duration-1)
 
+    def move(self, action: ACTION):
         # agent cannot move if they are stuck
         if not self.stuck():
             self.current_pos = add_poss(self.current_pos, ACT_TO_POS[action])
 
     def stuck(self):
-        return self.stuck_duration > 0
+        return self.freeze_duration > 0
 
     def on_goal(self):
         return poss_equal(self.current_pos, self.goal_pos)
 
     def reset(self):
         self.damage = BASE_DMG
-        self.stuck_duration = 0
+        self.freeze_duration = 0
         self.current_pos = deepcopy(self.initial_pos)
+
+Agents = list[Agent]
