@@ -1,12 +1,11 @@
 from enum import Enum
 from pathlib import Path
 from pprint import pprint # NOTE: just for testing purposes. remove later!
-import numpy as np
-
+import random as rng
 
 # GENERAL
 seed = 0
-RNG = np.random.default_rng(seed)
+rng.seed(seed)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,22 +20,27 @@ def get_map_path(map_name: str) -> Path:
 
     return path
 
+def gen_pos(xlim: int, ylim):
+    return (rng.randint(0, xlim-1), rng.randint(0, ylim-1))
+
 # SPACE
 class TILE(Enum):
-    FREE = 0,
-    WALL = 1,
-    AGENT = 2,
-    HAZARD = 3,
-    AGENT_HAZARD = 4 # agent AND hazard on same tile
+    FREE = 0
+    WALL = 1
+    AGENT = 2
+    HAZARD = 3
 
 # HAZARD
 BASE_DMG = 0
 MAX_DMG = 10
 
+class DMG_TYPE(Enum):
+    LINEAR = 1
+    EXPONENTIAL = 2
+
 # POSITION
 Position = tuple[int, int]
-MutablePositions = list[Position]
-ImmutablePositions = set[Position]
+Positions = set[Position]
 def add_poss(pos1: Position, pos2: Position):
     return (pos1[0]+pos2[0], pos1[1]+pos2[1])
 
@@ -45,11 +49,11 @@ def poss_equal(pos1: Position, pos2: Position):
 
 # ACTIONS
 class ACTION(Enum):
-    UP = 1
+    UP = 0
+    RIGHT = 1
     DOWN = 2
     LEFT = 3
-    RIGHT = 4
-    STAY = 5
+    STAY = 4
 
 ACT_TO_POS = {
     ACTION.UP: (0, -1),

@@ -36,9 +36,6 @@ class Agent:
         if not self.stuck():
             self.current_pos = add_poss(self.current_pos, ACT_TO_POS[action])
 
-    def modify_dmg(self, val: float):
-        self.damage += min(MAX_DMG, max(0, val+self.damage))
-
     def stuck(self):
         return self.stuck_duration > 0
 

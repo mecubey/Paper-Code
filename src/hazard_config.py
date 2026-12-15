@@ -1,5 +1,8 @@
 from dataclasses import dataclass
-from .mapf_utils import HAZARD_CONFIGS
+from .mapf_utils import (HAZARD_CONFIGS,
+                         MAX_DMG,
+                         BASE_DMG,
+                         DMG_TYPE)
 import yaml
 
 @dataclass
@@ -33,3 +36,21 @@ class HazardConfig:
             growth_time=cfg["growthTime"],
             stable_time=cfg["stableTime"]
         )
+
+    def calc_inc_dmg(self, type: DMG_TYPE, current_dmg: float):
+        match type:
+            case DMG_TYPE.LINEAR:
+                return min(MAX_DMG, current_dmg+self.f_inc_coeff[0])
+            case DMG_TYPE.EXPONENTIAL:
+                return min(MAX_DMG, current_dmg*(1+self.f_inc_coeff[1]))
+            case _:
+                raise SyntaxError("No known damage increase function found!")
+
+    def calc_dec_dmg(self, type: DMG_TYPE, current_dmg: float):
+        match type:
+            case DMG_TYPE.LINEAR:
+                return max(BASE_DMG, current_dmg-self.f_dec_coeff[0])
+            case DMG_TYPE.EXPONENTIAL:
+                return max(BASE_DMG, current_dmg*(1-self.f_dec_coeff[1]))
+            case _:
+                raise SyntaxError("No known damage decrease function found!")

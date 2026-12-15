@@ -1,7 +1,10 @@
-from mapf_utils import (TILE,
+from .mapf_utils import (TILE,
                          Position,
-                         ImmutablePositions,
-                         get_map_path)
+                         Positions,
+                         ACTION,
+                         get_map_path,
+                         add_poss,
+                         ACT_TO_POS)
 from pathlib import Path
 
 class Space:
@@ -19,10 +22,10 @@ class Space:
         self.height = int(lines[1].split()[1])
         self.width = int(lines[2].split()[1])
 
-        self.field = [[0] * self.width for _ in range(self.height)]
+        self.field = [[TILE.FREE] * self.width for _ in range(self.height)]
 
         # useful for tile checking
-        self.free_tiles: ImmutablePositions = set()
+        self.free_tiles: Positions = set()
 
         # find "map" line
         map_start = lines.index("map") + 1
@@ -34,11 +37,29 @@ class Space:
                     self.field[x][y] = TILE.WALL
                     self.free_tiles.add((x, y))
 
+    def set_tile(self, pos: Positions, type: TILE):
+        self.field[pos[0]][pos[1]] = type
+
+    def get_tile(self, pos: Position):
+        return self.field[pos[0]][pos[1]]
+
     def inside_field(self, pos: Position):
         return 0 <= pos[0] < self.width and 0 <= pos[1] < self.height
 
     def on_wall(self, pos: Position):
-        return self.tile_type(pos) == TILE.WALL
+        return self.get_tile(pos) == TILE.WALL
 
-    def tile_type(self, pos: Position):
-        return TILE(self.field[pos[0]][pos[1]])
+    def get_neighbours_at(self, pos: Positions):
+        """
+        Returns a set of (action, new_position) tuples where each tuple
+        indicates to what new position it'd result in if "action"
+        was taken at "pos".
+        """
+        neighbours: set[tuple[ACTION, Position]] = set()
+        for act in ACTION:
+            if act == ACTION.STAY:
+                continue
+            new_pos: Position = add_poss(pos, ACT_TO_POS[act])
+            if self.inside_field(new_pos) and not self.on_wall(new_pos):
+                neighbours.add((act, new_pos))
+        return neighbours
