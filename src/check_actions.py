@@ -1,7 +1,7 @@
 from .mapf_utils import (ACTION,
                          ACTIONS)
-from copy import deepcopy
 from .mapf_instance import MAPFInstance
+from copy import deepcopy
 import random
 
 def check_valid_actions(actions: ACTIONS, instance: MAPFInstance):
@@ -95,5 +95,4 @@ def check_valid_actions(actions: ACTIONS, instance: MAPFInstance):
                 raise ValueError(
                     f"Edge collision between agents {i} and {j}!"
                 )
-
-    return None
+            

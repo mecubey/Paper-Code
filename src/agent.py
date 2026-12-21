@@ -3,8 +3,7 @@ from .mapf_utils import (Position,
                          add_poss,
                          poss_equal,
                          ACT_TO_POS,
-                         BASE_DMG,
-                         MAX_DMG)
+                         BASE_DMG)
 from copy import deepcopy
 from math import ceil
 

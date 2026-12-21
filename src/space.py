@@ -25,7 +25,7 @@ class Space:
         self.field = [[TILE.FREE] * self.width for _ in range(self.height)]
 
         # useful for tile checking
-        self.free_tiles: Positions = set()
+        self.free_tiles: list[Position] = []
 
         # find "map" line
         map_start = lines.index("map") + 1
@@ -36,7 +36,7 @@ class Space:
                 if col_char == "@":
                     self.field[x][y] = TILE.WALL
                 else:
-                    self.free_tiles.add((x, y))
+                    self.free_tiles.append((x, y))
 
     def set_tile(self, pos: Position, type: TILE):
         self.field[pos[0]][pos[1]] = type

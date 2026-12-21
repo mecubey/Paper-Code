@@ -3,9 +3,6 @@ from pathlib import Path
 import random
 
 # GENERAL
-seed = 0
-random.seed(seed)
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 SCENE_DIR = BASE_DIR / "scenes"
 HAZARD_CONFIGS = BASE_DIR / "configs" / "hazard_configs.yaml"

@@ -1,7 +1,6 @@
 from .mapf_utils import (Position,
-                         Positions)
-from pathlib import Path
-from .space import Space
+                         Positions,
+                         get_scenario_path)
 
 class Scene:
     """
@@ -12,7 +11,8 @@ class Scene:
             - this is irrelevant for us!
     Therefore, the number of lines equals the number of agents.
     """
-    def __init__(self, path: Path) -> None:
+    def __init__(self, name: str) -> None:
+        path = get_scenario_path(name)
         self.all_start_positions: list[Positions] = []
         self.all_goal_positions: list[Positions] = []
         self.max_num_agents: int = 0

@@ -5,7 +5,6 @@ from .hazard import Hazard
 from .space import Space
 from .scene import Scene
 from .agent import Agents, Agent
-from .check_actions import check_valid_actions
 
 class MAPFInstance:
     """
@@ -20,32 +19,33 @@ class MAPFInstance:
     """
     def __init__(self, *,
                  max_timestep: int,
-                 hazard_config: HazardConfig,
+                 hazard_config_name: str,
+                 hazard_seed: int,
                  dmg_type: DMG_TYPE,
                  num_agents: int,
-                 space: Space,
-                 scene: Scene):
-        self.space = space
-        self.hazard = Hazard(self.space, hazard_config, dmg_type)
+                 space_name: str,
+                 scene_name: str):
+        self.space = Space(space_name)
+        self.scene = Scene(scene_name)
+        self.hazard = Hazard(self.space,
+                             HazardConfig.from_config(hazard_config_name),
+                             dmg_type,
+                             hazard_seed)
         self.timestep: int = 0
         self.max_timestep: int = max_timestep
         
         self.agents: Agents = []
         for i in range(num_agents):
             self.agents.append(Agent(id=i,
-                                     start_pos=scene.all_start_positions[i],
-                                     goal_pos=scene.all_goal_positions[i]))   
+                                     start_pos=self.scene.all_start_positions[i],
+                                     goal_pos=self.scene.all_goal_positions[i]))   
 
         self.num_agents: int = num_agents
-        self.scene = scene
 
-    def step(self, actions: ACTIONS, check_for_valid_actions = False):
+    def step(self, actions: ACTIONS):
         """
         Computes one entire simulation step.
         """
-        if check_for_valid_actions:
-            check_valid_actions(actions, self)
-
         # advance hazard
         self.hazard.step()
 

@@ -8,15 +8,14 @@ from copy import deepcopy
 import random
 
 class Hazard:
-    def __init__(self, space: Space, config: HazardConfig, dmg_type: DMG_TYPE):
+    def __init__(self, space: Space, config: HazardConfig, dmg_type: DMG_TYPE, seed: int):
         self.hazard_space = deepcopy(space)
         self.config = config
         self.occupied_tiles: Positions = set()
         self.fronts: list[Positions] = []
         self.spread_progress = 0
         self.stable_progress = 0
-        self.rng: random.Random = random.Random()
-        self.rng.setstate(random.getstate())
+        self.rng: random.Random = random.Random(seed)
         self.dmg_type = dmg_type
 
     def step(self):
