@@ -1,6 +1,5 @@
 from enum import Enum
 from pathlib import Path
-from pprint import pprint # NOTE: just for testing purposes. remove later!
 import random
 
 # GENERAL
@@ -65,9 +64,9 @@ class ACTION(Enum):
 ACTIONS = list[ACTION]
 
 ACT_TO_POS = {
-    ACTION.UP: (0, -1),
-    ACTION.DOWN: (0, 1),
-    ACTION.LEFT: (-1, 0),
-    ACTION.RIGHT: (1, 0),
+    ACTION.UP: (-1, 0),
+    ACTION.DOWN: (1, 0),
+    ACTION.LEFT: (0, -1),
+    ACTION.RIGHT: (0, 1),
     ACTION.STAY: (0, 0)
 }

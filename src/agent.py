@@ -19,7 +19,7 @@ class Agent:
         self.goal_pos = goal_pos
 
         # hazard attributes
-        self.damage = 0
+        self.damage = BASE_DMG
         self.freeze_duration = 0
 
     def freeze(self):

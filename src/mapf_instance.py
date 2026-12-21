@@ -5,8 +5,7 @@ from .hazard import Hazard
 from .space import Space
 from .scene import Scene
 from .agent import Agents, Agent
-from copy import deepcopy
-import random
+from .check_actions import check_valid_actions
 
 class MAPFInstance:
     """
@@ -35,8 +34,8 @@ class MAPFInstance:
         for i in range(num_agents):
             self.agents.append(Agent(id=i,
                                      start_pos=scene.all_start_positions[i],
-                                     goal_pos=scene.all_goal_positions[i]))        
-        
+                                     goal_pos=scene.all_goal_positions[i]))   
+
         self.num_agents: int = num_agents
         self.scene = scene
 
@@ -45,77 +44,26 @@ class MAPFInstance:
         Computes one entire simulation step.
         """
         if check_for_valid_actions:
-            self.check_valid_actions(actions)
+            check_valid_actions(actions, self)
 
-        # first, we advance the hazard
+        # advance hazard
         self.hazard.step()
 
+        # apply hazard effects
         for agent in self.agents:
-            # then, decay the freeze time if agents are frozen
-            agent.decay_freeze()
-
-            # if agent, after moving, is on dmg tile, it is damaged.
-            # otherwise, the damage decays.
             if self.hazard.on_hazard(agent.current_pos):
                 agent.damage = self.hazard.calc_inc_dmg(agent.damage)
             else:
                 agent.damage = self.hazard.calc_dec_dmg(agent.damage)
 
-            # finally, check if agents get stuck
             if self.hazard.is_stuck(agent.current_pos):
                 agent.freeze()
 
         for i, action in enumerate(actions):
             self.agents[i].move(action)
+            self.agents[i].decay_freeze()
 
         self.timestep += 1
-
-    def check_valid_actions(self, actions: ACTIONS):
-        """
-        Check whether or not the given set of actions is valid
-        for the current state of the MAPF isntance.
-
-        As this is quite computationally expensive (deepcopying & quadratic complexity), avoid
-        using this method in actual experimentation.
-        """
-        # make sure we do not influence the actual rng
-        tmp_rng = random.Random()
-        tmp_rng.setstate(self.hazard.rng.getstate())
-
-        tmp_hazard = deepcopy(self.hazard)
-        tmp_hazard.rng = tmp_rng
-        tmp_agents = deepcopy(self.agents)
-
-        tmp_hazard.step()
-
-        for agent in tmp_agents:
-            agent.decay_freeze()
-
-            if tmp_hazard.on_hazard(agent.current_pos):
-                agent.damage = tmp_hazard.calc_inc_dmg(agent.damage)
-            else:
-                agent.damage = tmp_hazard.calc_dec_dmg(agent.damage)
-
-            # finally, check if agents gets stuck
-            if tmp_hazard.is_stuck(agent.current_pos):
-                agent.freeze()
-
-        for i, action in enumerate(actions):
-            tmp_agents[i].move(action)
-
-        for agent in tmp_agents:
-            # check out-of-map position
-            if not self.space.inside_field(agent.current_pos):
-                return False
-
-            # check if agent is on a tile with other agents
-            for o_agent in tmp_agents:
-                if o_agent.id == agent.id:
-                    continue
-                if o_agent.current_pos == agent.current_pos:
-                    return False
-
-        return True
 
     def move_all_agents(self, actions: ACTIONS):
         for i, agent in enumerate(self.agents):

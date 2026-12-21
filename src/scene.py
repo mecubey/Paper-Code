@@ -9,11 +9,12 @@ class Scene:
         - start position
         - goal position
         - optimal path length (in an 8-connected grid)
+            - this is irrelevant for us!
     Therefore, the number of lines equals the number of agents.
     """
     def __init__(self, path: Path) -> None:
-        self.all_start_positions: Positions = []
-        self.all_goal_positions: Positions = []
+        self.all_start_positions: list[Positions] = []
+        self.all_goal_positions: list[Positions] = []
         self.max_num_agents: int = 0
 
         # read scenario file
@@ -29,6 +30,6 @@ class Scene:
                 start: Position = (int(parts[5]), int(parts[4]))
                 goal: Position = (int(parts[7]), int(parts[6]))
 
-                self.all_start_positions.add(start)
-                self.all_goal_positions.add(goal)
+                self.all_start_positions.append(start)
+                self.all_goal_positions.append(goal)
         self.max_num_agents = len(self.all_start_positions)
