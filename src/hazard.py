@@ -1,7 +1,6 @@
 from .space import Space
 from .hazard_config import HazardConfig
 from .mapf_utils import (Position,
-                         Positions,
                          TILE,
                          DMG_TYPE)
 from copy import deepcopy
@@ -11,8 +10,8 @@ class Hazard:
     def __init__(self, space: Space, config: HazardConfig, dmg_type: DMG_TYPE, seed: int):
         self.hazard_space = deepcopy(space)
         self.config = config
-        self.occupied_tiles: Positions = set()
-        self.fronts: list[Positions] = []
+        self.occupied_tiles: set[Position] = set()
+        self.fronts: list[set[Position]] = []
         self.spread_progress = 0
         self.stable_progress = 0
         self.rng: random.Random = random.Random(seed)
@@ -52,7 +51,7 @@ class Hazard:
         Each hazardous tile gets its own, independent chance to spread.
         """
         assert len(self.occupied_tiles) > 0
-        newly_occupied_tiles: Positions = set()
+        newly_occupied_tiles: set[Position] = set()
         for pos in self.occupied_tiles:
             neighbours = self.hazard_space.get_neighbours_at(pos)
             for action, neighbour in neighbours:

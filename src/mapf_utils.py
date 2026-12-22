@@ -43,7 +43,6 @@ class DMG_TYPE(Enum):
 
 # POSITION
 Position = tuple[int, int]
-Positions = set[Position]
 def add_poss(pos1: Position, pos2: Position):
     return (pos1[0]+pos2[0], pos1[1]+pos2[1])
 
@@ -66,4 +65,12 @@ ACT_TO_POS = {
     ACTION.LEFT: (0, -1),
     ACTION.RIGHT: (0, 1),
     ACTION.STAY: (0, 0)
+}
+
+POS_TO_ACT = {
+    (-1, 0): ACTION.UP,
+    (1, 0): ACTION.DOWN,
+    (0, -1): ACTION.LEFT,
+    (0, 1): ACTION.RIGHT,
+    (0, 0): ACTION.STAY
 }

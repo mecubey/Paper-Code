@@ -1,6 +1,5 @@
 from .mapf_utils import (TILE,
                          Position,
-                         Positions,
                          ACTION,
                          get_map_path,
                          add_poss,

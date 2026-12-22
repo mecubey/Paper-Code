@@ -19,16 +19,16 @@ class MAPFInstance:
     """
     def __init__(self, *,
                  max_timestep: int,
-                 hazard_config_name: str,
+                 hazard_config: HazardConfig,
                  hazard_seed: int,
                  dmg_type: DMG_TYPE,
                  num_agents: int,
-                 space_name: str,
-                 scene_name: str):
-        self.space = Space(space_name)
-        self.scene = Scene(scene_name)
+                 space: Space,
+                 scene: Scene):
+        self.space = space
+        self.scene = scene
         self.hazard = Hazard(self.space,
-                             HazardConfig.from_config(hazard_config_name),
+                             hazard_config,
                              dmg_type,
                              hazard_seed)
         self.timestep: int = 0

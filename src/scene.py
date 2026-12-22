@@ -1,5 +1,4 @@
 from .mapf_utils import (Position,
-                         Positions,
                          get_scenario_path)
 
 class Scene:
@@ -13,8 +12,8 @@ class Scene:
     """
     def __init__(self, name: str) -> None:
         path = get_scenario_path(name)
-        self.all_start_positions: list[Positions] = []
-        self.all_goal_positions: list[Positions] = []
+        self.all_start_positions: list[Position] = []
+        self.all_goal_positions: list[Position] = []
         self.max_num_agents: int = 0
 
         # read scenario file

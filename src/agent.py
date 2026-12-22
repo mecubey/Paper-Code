@@ -3,6 +3,7 @@ from .mapf_utils import (Position,
                          add_poss,
                          poss_equal,
                          ACT_TO_POS,
+                         POS_TO_ACT,
                          BASE_DMG)
 from copy import deepcopy
 from math import ceil
@@ -44,6 +45,12 @@ class Agent:
 
     def on_goal(self):
         return poss_equal(self.current_pos, self.goal_pos)
+
+    def pos_to_act(self, next_pos: Position):
+        act_as_pos = next_pos-self.current_pos
+        if act_as_pos not in ACT_TO_POS:
+            raise KeyError(f"Agent {self.id} cannot travel to position {act_as_pos}!")
+        return ACT_TO_POS[act_as_pos]
 
     def reset(self):
         self.damage = BASE_DMG
