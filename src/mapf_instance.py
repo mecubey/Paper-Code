@@ -31,7 +31,7 @@ class MAPFInstance:
                              hazard_config,
                              dmg_type,
                              hazard_seed)
-        self.timestep: int = 0
+        self.t: int = 0
         self.max_timestep: int = max_timestep
         
         self.agents: Agents = []
@@ -63,7 +63,7 @@ class MAPFInstance:
             self.agents[i].move(action)
             self.agents[i].decay_freeze()
 
-        self.timestep += 1
+        self.t += 1
 
     def move_all_agents(self, actions: ACTIONS):
         for i, agent in enumerate(self.agents):
@@ -85,4 +85,4 @@ class MAPFInstance:
         return num_agents_on_goal == self.num_agents
     
     def max_timestep_reached(self) -> bool:
-        return self.timestep >= self.max_timestep
+        return self.t >= self.max_timestep

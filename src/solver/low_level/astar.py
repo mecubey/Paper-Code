@@ -1,14 +1,12 @@
 from src.mapf_instance import MAPFInstance
-from src.mapf_utils import Position
+from src.mapf_utils import (manhattan_distance,
+                            Position,
+                            Path)
 import heapq
-
-def heuristic(a: Position, b: Position):
-    """Manhattan distance."""
-    return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 def astar(start: Position, goal: Position, instance: MAPFInstance):
     open_set: list[tuple[float, Position]] = []
-    heapq.heappush(open_set, (heuristic(start, goal), start))
+    heapq.heappush(open_set, (manhattan_distance(start, goal), start))
 
     came_from: dict[Position, Position] = {}
 
@@ -19,7 +17,7 @@ def astar(start: Position, goal: Position, instance: MAPFInstance):
         _, current = heapq.heappop(open_set)
 
         if current == goal:
-            path = [current]
+            path: Path = [current]
 
             while current in came_from:
                 current = came_from[current]
@@ -35,7 +33,7 @@ def astar(start: Position, goal: Position, instance: MAPFInstance):
 
                 came_from[neighbor] = current
                 g_score[neighbor] = tentative_g
-                f_score = tentative_g + heuristic(neighbor, goal)
+                f_score = tentative_g + manhattan_distance(neighbor, goal)
 
                 heapq.heappush(
                     open_set,

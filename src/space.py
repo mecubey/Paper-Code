@@ -24,7 +24,7 @@ class Space:
         self.field = [[TILE.FREE] * self.width for _ in range(self.height)]
 
         # useful for tile checking
-        self.free_tiles: list[Position] = []
+        self.free_tiles: Path = []
 
         # find "map" line
         map_start = lines.index("map") + 1

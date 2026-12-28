@@ -59,7 +59,7 @@ def visualize(instance: MAPFInstance):
 
     # format grid
     lines = [
-        f"MAPF timestep: {instance.timestep} / {instance.max_timestep}",
+        f"MAPF timestep: {instance.t} / {instance.max_timestep}",
         ""
     ]
 

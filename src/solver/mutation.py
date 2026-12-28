@@ -1,12 +1,12 @@
-from .solver_utils import Individual
-from src.solver.astar import astar
+from src.solver.low_level.astar import astar
+from src.solver.repair import repair_individual_length
 from src.mapf_instance import MAPFInstance
-from src.mapf_utils import Position
-import random
+from src.mapf_utils import (Position,
+                            Path,
+                            Individual)
+from random import Random
 
-# TODO: Make rng seedable (from solver class).
-
-def uniform_mutation_selection(k: int, ind: Individual) -> list[int]:
+def uniform_mutation_selection(k: int, ind: Individual, rng: Random) -> list[int]:
     """
     Uniformly select k distinct paths from an individual.
 
@@ -15,29 +15,28 @@ def uniform_mutation_selection(k: int, ind: Individual) -> list[int]:
     if not 0 <= k <= len(ind):
         raise ValueError("k must be between 0 and the number of paths.")
 
-    return random.sample(range(len(ind)), k)
+    return rng.sample(range(len(ind)), k)
 
-def select_segment(path: list[Position]) -> tuple[int, int]:
+def select_segment(path: Path, rng: Random) -> tuple[int, int]:
     """
     Select a random segment of a path.
 
-    Returns the indices (a, b), where a < b.
-    The segment between these indices will be replaced.
-    The positions at a and b are retained as connection endpoints.
+    Returns the indices (a, b) where a < b.
     """
     if len(path) < 3:
         raise ValueError("Path must contain at least 3 positions.")
 
-    a, b = sorted(random.sample(range(len(path)), 2))
+    a, b = sorted(rng.sample(range(len(path)), 2))
 
     return a, b
 
 def select_waypoint(*, 
-                    path: list[Position],
+                    path: Path,
                     a: int,
                     b: int,
                     instance: MAPFInstance,
-                    radius: int) -> Position | None:
+                    radius: int,
+                    rng: Random) -> Position | None:
     """
     Select a traversable waypoint within Manhattan distance
     'radius' of the removed path segment.
@@ -49,7 +48,6 @@ def select_waypoint(*,
     candidates = set()
 
     for x, y in segment:
-
         # explore positions within the specified radius
         for dx in range(-radius, radius + 1):
             for dy in range(-radius, radius + 1):
@@ -59,6 +57,7 @@ def select_waypoint(*,
 
                 candidate: Position = (x + dx, y + dy)
 
+                # exclude impossible positions
                 if not instance.space.inside_field(candidate):
                     continue
 
@@ -74,33 +73,34 @@ def select_waypoint(*,
     if not candidates:
         return None
 
-    return random.choice(list(candidates))
+    return rng.choice(list(candidates))
 
 def waypoint_mutation(*,
                       ind: Individual,
                       instance: MAPFInstance,
+                      rng: Random,
+                      w: int,
                       k: int = 1,
                       radius: int = 3) -> Individual:
     """
     Select k paths and choose a replacement segment and waypoint
     for each selected path.
     """
-    mutated = [path.copy() for path in ind]
+    mutated: Individual = [path.copy() for path in ind]
 
-    selected_paths = uniform_mutation_selection(k, mutated)
+    selected_paths = uniform_mutation_selection(k, mutated, rng)
 
     for path_idx in selected_paths:
-
         path = mutated[path_idx]
-
-        a, b = select_segment(path)
+        a, b = select_segment(path, rng)
 
         waypoint = select_waypoint(
-            path,
-            a,
-            b,
-            instance,
-            radius
+            path=path,
+            a=a,
+            b=b,
+            instance=instance,
+            radius=radius,
+            rng=rng
         )
 
         if waypoint is None:
@@ -139,4 +139,11 @@ def waypoint_mutation(*,
 
         mutated[path_idx] = new_path
 
-    return mutated
+    repair_individual_length(
+        mutated,
+        instance.agents,
+        instance,
+        w
+    )
+
+    return mutated 

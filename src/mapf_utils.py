@@ -1,15 +1,15 @@
+from dataclasses import dataclass
 from enum import Enum
-from pathlib import Path
-import random
+from pathlib import Path as LibPath
 
 # GENERAL
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = LibPath(__file__).resolve().parent.parent
 SCENE_DIR = BASE_DIR / "scenes"
 HAZARD_CONFIGS = BASE_DIR / "configs" / "hazard_configs.yaml"
 MAX_NUM_SCENES = 25
 MAPS_DIR = BASE_DIR / "maps"
 
-def get_map_path(map_name: str) -> Path:
+def get_map_path(map_name: str) -> LibPath:
     path = MAPS_DIR / f"{map_name}.map"
 
     if not path.exists():
@@ -17,7 +17,7 @@ def get_map_path(map_name: str) -> Path:
 
     return path
 
-def get_scenario_path(scene_name: str) -> Path:
+def get_scenario_path(scene_name: str) -> LibPath:
     map_name, scenetype, scene_id = scene_name.rsplit("-", 2)
     path = SCENE_DIR / f"{map_name}/scen-{scenetype}/{map_name}-{scenetype}-{scene_id}.scen"
 
@@ -25,6 +25,14 @@ def get_scenario_path(scene_name: str) -> Path:
         raise FileNotFoundError(f"Scenario not found: {scene_name}")
 
     return path
+
+@dataclass(frozen=True)
+class Interval:
+    start: int
+    end: int
+
+    def contains(self, t: int) -> bool:
+        return self.start <= t <= self.end
 
 # SPACE
 class TILE(Enum):
@@ -43,11 +51,20 @@ class DMG_TYPE(Enum):
 
 # POSITION
 Position = tuple[int, int]
+Path = list[Position]
+Individual = list[Path]
+Population = list[Individual]
 def add_poss(pos1: Position, pos2: Position):
     return (pos1[0]+pos2[0], pos1[1]+pos2[1])
 
 def poss_equal(pos1: Position, pos2: Position):
     return pos1[0] == pos2[0] and pos1[1] == pos2[1]
+
+def position_at(path: Path, t: int) -> Position:
+    return path[min(t, len(path) - 1)]
+
+def manhattan_distance(a: Position, b: Position) -> int:
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 # ACTIONS
 class ACTION(Enum):
