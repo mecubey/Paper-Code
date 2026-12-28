@@ -1,8 +1,7 @@
 from src.mapf_utils import (position_at,
-                            manhattan_distance,
-                            Path,
                             Individual)
 from src.agent import Agents
+from src.distance_table import DistTable
 
 def count_collisions(ind: Individual) -> tuple[int, int]:
     vertex_collisions = 0
@@ -42,7 +41,7 @@ def count_collisions(ind: Individual) -> tuple[int, int]:
     return vertex_collisions, swap_collisions
 
 def fitness(individual: Individual, 
-            agents: Agents,
+            dist_table: DistTable,
             weights: list[float] = None) -> float:
     if weights is None:
         weights = [1/3, 1/3, 1/3]
@@ -53,10 +52,10 @@ def fitness(individual: Individual,
     # calculate accumulated distance to goals over the entire horizon
     distance_cost = 0
 
-    for path, agent in zip(individual, agents):
+    for path in individual:
         for t in range(max(len(p) for p in individual)):
             pos = position_at(path, t)
-            distance_cost += manhattan_distance(pos, agent.goal_pos)
+            distance_cost += dist_table.get(pos)
 
     return (weights[0] * vertex_collisions +
             weights[1] * swap_collisions +

@@ -35,8 +35,8 @@ def astar_individual(instance: MAPFInstance, w: int) -> Individual:
 
     individual: Individual = []
 
-    for agent in instance.agents:
-        path = astar(agent.current_pos, agent.goal_pos, instance)
+    for i, agent in enumerate(instance.agents):
+        path = astar(i, instance)
         if path is None:
             raise ValueError(
                 f"No path found from {agent.current_pos} to {agent.goal_pos}."

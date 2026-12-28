@@ -1,8 +1,7 @@
 import heapq
 from dataclasses import dataclass
 from itertools import count
-from src.mapf_utils import (manhattan_distance,
-                            Position,
+from src.mapf_utils import (Position,
                             Path,
                             Interval)
 from src.mapf_instance import MAPFInstance
@@ -216,11 +215,13 @@ def reconstruct_path(state: SearchState) -> Path:
 
     return path
 
-def sipp(start: Position,
-         goal: Position,
+def sipp(i: int,
          obstacles: list[Path],
          instance: MAPFInstance) -> Path:
     max_t = instance.max_timestep
+    start = instance.agents[i].current_pos
+    goal = instance.agents[i].goal_pos
+    dist_table = instance.dist_tables[i]
 
     start_intervals = get_safe_intervals(
         start, instance.t, max_t, obstacles
@@ -244,7 +245,7 @@ def sipp(start: Position,
     heapq.heappush(
         open_list,
         (
-            start_state.arrival_time + manhattan_distance(start, goal),
+            start_state.arrival_time + dist_table.get(start),
             next(counter),
             start_state
         )
@@ -286,7 +287,7 @@ def sipp(start: Position,
 
             priority = (
                 successor.arrival_time +
-                manhattan_distance(node.position, goal)
+                dist_table.get(node.Position)
             )
 
             heapq.heappush(

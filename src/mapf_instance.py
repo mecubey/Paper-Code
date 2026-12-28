@@ -5,6 +5,7 @@ from .hazard import Hazard
 from .space import Space
 from .scene import Scene
 from .agent import Agents, Agent
+from .distance_table import DistTable
 
 class MAPFInstance:
     """
@@ -33,12 +34,17 @@ class MAPFInstance:
                              hazard_seed)
         self.t: int = 0
         self.max_timestep: int = max_timestep
-        
+        self.dist_tables: list[DistTable] = []
         self.agents: Agents = []
         for i in range(num_agents):
-            self.agents.append(Agent(id=i,
-                                     start_pos=self.scene.all_start_positions[i],
-                                     goal_pos=self.scene.all_goal_positions[i]))   
+            self.agents.append(Agent(
+                id=i,
+                start_pos=self.scene.all_start_positions[i],
+                goal_pos=self.scene.all_goal_positions[i]
+            ))   
+            self.dist_tables.append(
+                DistTable(space, scene.all_goal_positions[i])
+            )
 
         self.num_agents: int = num_agents
 
