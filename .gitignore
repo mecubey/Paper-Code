@@ -7,3 +7,5 @@ pyvenv.cfg
 lib64
 src/__pycache__/
 test/__pycache__/
+*.pyc
+notes.txt
