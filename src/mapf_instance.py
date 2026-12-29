@@ -1,4 +1,6 @@
-from .mapf_utils import (DMG_TYPE,
+from .mapf_utils import (add_poss,
+                         ACT_TO_POS,
+                         DMG_TYPE,
                          ACTIONS)
 from .hazard_config import HazardConfig
 from .hazard import Hazard
@@ -65,15 +67,66 @@ class MAPFInstance:
             if self.hazard.is_stuck(agent.current_pos):
                 agent.freeze()
 
-        for i, action in enumerate(actions):
-            self.agents[i].move(action)
-            self.agents[i].decay_freeze()
+        self.resolve_movements(actions)
+
+        for agent in self.agents:
+            agent.decay_freeze()
 
         self.t += 1
 
-    def move_all_agents(self, actions: ACTIONS):
+    def multi_step(self, actions: list[ACTIONS]):
+        for t in range(len(actions[0])):
+            joint_action = [agent_actions[t] for agent_actions in actions]
+            self.step(joint_action)
+
+            if self.finished():
+                break
+
+    def resolve_movements(self, actions: ACTIONS):
+        if len(actions) != self.num_agents:
+            raise ValueError("Number of actions must match number of agents.")
+
+        current = [agent.current_pos for agent in self.agents]
+
+        proposed = [
+            pos if agent.stuck() else add_poss(pos, ACT_TO_POS[action])
+            for agent, pos, action in zip(self.agents, current, actions)
+        ]
+
+        rejected = set()
+
+        # reject invalid moves
+        for i, pos in enumerate(proposed):
+            if not self.space.inside_field(pos) or self.space.on_wall(pos):
+                rejected.add(i)
+
+        # reject vertex collisions and swaps
+        for i in range(self.num_agents):
+            for j in range(i + 1, self.num_agents):
+                if proposed[i] == proposed[j]:
+                    rejected.update((i, j))
+                elif proposed[i] == current[j] and proposed[j] == current[i]:
+                    rejected.update((i, j))
+
+        # reject moves into positions occupied by agents that stay
+        while True:
+            newly_rejected = {
+                i for i in range(self.num_agents)
+                if i not in rejected
+                and any(
+                    proposed[i] == current[j]
+                    for j in rejected
+                )
+            }
+
+            if not newly_rejected:
+                break
+
+            rejected.update(newly_rejected)
+
+        # apply movements
         for i, agent in enumerate(self.agents):
-            agent.move(actions[i])
+            agent.current_pos = current[i] if i in rejected else proposed[i]
 
     def finished(self):
         """

@@ -1,9 +1,6 @@
 from .mapf_utils import (Position,
-                         ACTION,
-                         add_poss,
                          poss_equal,
                          ACT_TO_POS,
-                         POS_TO_ACT,
                          BASE_DMG)
 from copy import deepcopy
 from math import ceil
@@ -34,11 +31,6 @@ class Agent:
         that duration by 1. Minimum is always 0.
         """
         self.freeze_duration = max(0, self.freeze_duration-1)
-
-    def move(self, action: ACTION):
-        # agent cannot move if they are stuck
-        if not self.stuck():
-            self.current_pos = add_poss(self.current_pos, ACT_TO_POS[action])
 
     def stuck(self):
         return self.freeze_duration > 0
