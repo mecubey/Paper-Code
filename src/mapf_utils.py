@@ -54,8 +54,42 @@ Position = tuple[int, int]
 Path = list[Position]
 Individual = list[Path]
 Population = list[Individual]
+
+def individual_to_actions(individual: Individual, w: int):
+    """
+    Convert an individual (one path per agent) into
+    one action sequence per agent.
+
+    Paths are assumed to start at the agents' current positions.
+    """
+    action_sequences: list[ACTIONS] = []
+
+    for path in individual:
+        if not path:
+            raise ValueError("An agent path cannot be empty.")
+
+        actions: ACTIONS = []
+
+        for t in range(w):
+            current = position_at(path, t)
+            next_pos = position_at(path, t + 1)
+
+            delta = add_poss(next_pos, neg_pos(current))
+
+            if delta not in POS_TO_ACT:
+                raise ValueError(f"Invalid path transition: {current} -> {next_pos}")
+
+            actions.append(POS_TO_ACT[delta])
+
+        action_sequences.append(actions)
+
+    return action_sequences
+
 def add_poss(pos1: Position, pos2: Position):
     return (pos1[0]+pos2[0], pos1[1]+pos2[1])
+
+def neg_pos(pos: Position):
+    return (-pos[0], -pos[1])
 
 def poss_equal(pos1: Position, pos2: Position):
     return pos1[0] == pos2[0] and pos1[1] == pos2[1]

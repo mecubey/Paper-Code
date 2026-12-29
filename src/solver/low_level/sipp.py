@@ -137,7 +137,7 @@ def get_successors(current: SearchState,
 
     max_t = instance.max_timestep
 
-    for _, neighbour in instance.space.get_neighbours_at(current_pos):
+    for neighbour in instance.space.get_neighbours_at(current_pos):
         # get the safe intervals of the neighbouring position
         neighbour_intervals = get_safe_intervals(
             neighbour,

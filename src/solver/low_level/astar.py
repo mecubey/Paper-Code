@@ -1,11 +1,12 @@
 from src.mapf_instance import MAPFInstance
+from src.distance_table import DistTable
 from src.mapf_utils import Position, Path
 import heapq
 
-def astar(i: int, instance: MAPFInstance):
-    start = instance.agents[i].current_pos
-    goal = instance.agents[i].goal_pos
-    dist_table = instance.dist_tables[i]
+def astar(start: Position,
+          goal: Position,
+          dist_table: DistTable,
+          instance: MAPFInstance):
     open_set: list[tuple[float, Position]] = []
     heapq.heappush(open_set, (dist_table.get(start), start))
 
@@ -26,8 +27,7 @@ def astar(i: int, instance: MAPFInstance):
 
             return path[::-1]
 
-        for _, neighbor in instance.space.get_neighbours_at(current):
-
+        for neighbor in instance.space.get_neighbours_at(current):
             tentative_g = g_score[current] + 1
 
             if tentative_g < g_score.get(neighbor, float("inf")):

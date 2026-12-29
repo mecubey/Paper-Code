@@ -7,6 +7,7 @@ from .hazard import Hazard
 from .space import Space
 from .scene import Scene
 from .agent import Agents, Agent
+from .visualization import visualize
 from .distance_table import DistTable
 
 class MAPFInstance:
@@ -74,10 +75,13 @@ class MAPFInstance:
 
         self.t += 1
 
-    def multi_step(self, actions: list[ACTIONS]):
+    def multi_step(self, actions: list[ACTIONS], vis_env: bool = False):
         for t in range(len(actions[0])):
             joint_action = [agent_actions[t] for agent_actions in actions]
             self.step(joint_action)
+            if vis_env:
+                visualize(self)
+                input()
 
             if self.finished():
                 break

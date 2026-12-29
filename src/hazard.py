@@ -53,7 +53,7 @@ class Hazard:
         assert len(self.occupied_tiles) > 0
         newly_occupied_tiles: set[Position] = set()
         for pos in self.occupied_tiles:
-            neighbours = self.hazard_space.get_neighbours_at(pos)
+            neighbours = self.hazard_space.get_neighbours_from_actions(pos)
             for action, neighbour in neighbours:
                 if self.on_hazard(neighbour):
                     continue

@@ -1,6 +1,4 @@
-from .mapf_instance import MAPFInstance
-
-def visualize(instance: MAPFInstance):
+def visualize(instance):
     """
     Returns an ASCII visualization of the current MAPF instance.
 

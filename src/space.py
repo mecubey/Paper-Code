@@ -49,17 +49,28 @@ class Space:
     def on_wall(self, pos: Position):
         return self.get_tile(pos) == TILE.WALL
 
-    def get_neighbours_at(self, pos: Position):
+
+    def get_neighbours_from_actions(self, pos: Position):
         """
         Returns a set of (action, new_position) tuples where each tuple
         indicates to what new position it'd result in if "action"
         was taken at "pos".
         """
-        neighbours: set[tuple[ACTION, Position]] = set()
+        neighbours: list[tuple[ACTION, Position]] = []
         for act in ACTION:
             if act == ACTION.STAY:
                 continue
             new_pos: Position = add_poss(pos, ACT_TO_POS[act])
             if self.inside_field(new_pos) and not self.on_wall(new_pos):
-                neighbours.add((act, new_pos))
+                neighbours.append((act, new_pos))
+        return neighbours
+    
+    def get_neighbours_at(self, pos: Position):
+        neighbours: list[Position] = []
+        for act in ACTION:
+            if act == ACTION.STAY:
+                continue
+            new_pos: Position = add_poss(pos, ACT_TO_POS[act])
+            if self.inside_field(new_pos) and not self.on_wall(new_pos):
+                neighbours.append(new_pos)
         return neighbours

@@ -113,6 +113,7 @@ def waypoint_mutation(*,
         first_connection = astar(
             prefix[-1],
             waypoint,
+            instance.dist_tables[path_idx],
             instance
         )
 
@@ -123,6 +124,7 @@ def waypoint_mutation(*,
         second_connection = astar(
             waypoint,
             suffix[0],
+            instance.dist_tables[path_idx],
             instance
         )
 

@@ -36,7 +36,12 @@ def astar_individual(instance: MAPFInstance, w: int) -> Individual:
     individual: Individual = []
 
     for i, agent in enumerate(instance.agents):
-        path = astar(i, instance)
+        path = astar(
+            agent.current_pos,
+            agent.goal_pos,
+            instance.dist_tables[i],
+            instance
+        )
         if path is None:
             raise ValueError(
                 f"No path found from {agent.current_pos} to {agent.goal_pos}."
@@ -44,7 +49,7 @@ def astar_individual(instance: MAPFInstance, w: int) -> Individual:
 
         repair_length(
             path=path,
-            goal=agent.goal_pos,
+            i=i,
             instance=instance,
             w=w,
         )

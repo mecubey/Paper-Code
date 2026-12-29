@@ -7,7 +7,7 @@ from src.agent import Agents
 
 def repair_length(*,
                   path: Path,
-                  goal: Position,
+                  i: int,
                   instance: MAPFInstance,
                   w: int):
     """
@@ -17,6 +17,8 @@ def repair_length(*,
     Shorter paths are extended using A*.
     Remaining positions are filled with wait actions.
     """
+    goal = instance.agents[i].goal_pos
+
     if w < 1:
         raise ValueError("Planning horizon must be positive.")
 
@@ -29,8 +31,9 @@ def repair_length(*,
 
     if len(path) < w:
         extension = astar(
-            path[-1],
+            instance.agents[i].current_pos,
             goal,
+            instance.dist_tables[i],
             instance
         )
 
@@ -56,6 +59,6 @@ def repair_individual_length(
         raise ValueError("Number of paths must match number of agents.")
     for i, path in enumerate(ind):
         repair_length(path=path,
-                      goal=agents[i].goal_pos,
+                      i=i,
                       instance=instance,
                       w=w)

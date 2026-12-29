@@ -34,20 +34,20 @@ class DistTable:
             return float("inf")
 
         # distance has been known
-        if self.table[*target] < float("inf"):
-            return self.table[*target]
+        if self.table[target[0]][target[1]] < float("inf"):
+            return self.table[target[0]][target[1]]
 
         # BFS with lazy evaluation
         while self.q:
             u = self.q.popleft()
-            d = self.table[u[1]][u[0]]
+            d = self.table[u[0]][u[1]]
 
             if u == target:
                 return d
 
             for v in self.space.get_neighbours_at(u):
-                if self.table[v[1]][v[0]] == float("inf"):
-                    self.table[v[1]][v[0]] = d + 1
+                if self.table[v[0]][v[1]] == float("inf"):
+                    self.table[v[0]][v[1]] = d + 1
                     self.q.append(v)
                     
         return float("inf")
