@@ -40,16 +40,13 @@ def count_collisions(ind: Individual) -> tuple[int, int]:
 
     return vertex_collisions, swap_collisions
 
-def fitness(individual: Individual, 
-            dist_tables: list[DistTable],
-            weights: list[float] = None) -> float:
-    if weights is None:
-        weights = [1/3, 1/3, 1/3]
-    
-    # count collisions
+def fitness(
+    individual: Individual,
+    dist_tables: list[DistTable]
+) -> tuple[float, float, float]:
+
     vertex_collisions, swap_collisions = count_collisions(individual)
 
-    # calculate accumulated distance to goals over the entire horizon
     distance_cost = 0
 
     for i, path in enumerate(individual):
@@ -57,6 +54,4 @@ def fitness(individual: Individual,
             pos = position_at(path, t)
             distance_cost += dist_tables[i].get(pos)
 
-    return (weights[0] * vertex_collisions +
-            weights[1] * swap_collisions +
-            weights[2] * distance_cost) 
+    return vertex_collisions, swap_collisions, distance_cost

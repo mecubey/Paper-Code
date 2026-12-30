@@ -4,6 +4,9 @@ from src.mapf_utils import (Individual,
                             Population)
 from src.solver.low_level.astar import astar
 from src.solver.repair import repair_length
+from .problem import MapfProblem
+from pymoo.core.sampling import Sampling
+import numpy as np
 
 def random_walk_individual(
     instance: MAPFInstance,
@@ -11,9 +14,6 @@ def random_walk_individual(
     rng: Random,
 ) -> Individual:
     """Generate an individual by independently random-walking each agent."""
-    if w < 1:
-        raise ValueError("Planning horizon must be positive.")
-
     individual: Individual = []
 
     for agent in instance.agents:
@@ -27,12 +27,8 @@ def random_walk_individual(
 
     return individual
 
-
 def astar_individual(instance: MAPFInstance, w: int) -> Individual:
     """Generate an individual by planning each agent's path with A*."""
-    if w < 1:
-        raise ValueError("Planning horizon must be positive.")
-
     individual: Individual = []
 
     for i, agent in enumerate(instance.agents):
@@ -67,8 +63,27 @@ def pop_init(
     if pop_size < 1:
         raise ValueError("Population size must be at least 1.")
 
+    if w < 1:
+        raise ValueError("Planning horizon must be positive.")
+
     population: Population = [astar_individual(instance, w)]
     for _ in range(pop_size - 1):
         population.append(random_walk_individual(instance, w, rng))
 
     return population
+
+class MapfSampling(Sampling):
+    def _do(self, problem: MapfProblem, n_samples: int, **kwargs):
+        X = np.empty((n_samples, 1), dtype=object)
+
+        individuals = pop_init(
+            n_samples,
+            problem.instance,
+            problem.w,
+            problem.rng
+        )
+
+        for i, individual in enumerate(individuals):
+            X[i, 0] = individual
+
+        return X

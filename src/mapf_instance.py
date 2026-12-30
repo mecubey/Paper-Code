@@ -75,17 +75,6 @@ class MAPFInstance:
 
         self.t += 1
 
-    def multi_step(self, actions: list[ACTIONS], vis_env: bool = False):
-        for t in range(len(actions[0])):
-            joint_action = [agent_actions[t] for agent_actions in actions]
-            self.step(joint_action)
-            if vis_env:
-                visualize(self)
-                input()
-
-            if self.finished():
-                break
-
     def resolve_movements(self, actions: ACTIONS):
         if len(actions) != self.num_agents:
             raise ValueError("Number of actions must match number of agents.")

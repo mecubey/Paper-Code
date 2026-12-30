@@ -31,7 +31,7 @@ def repair_length(*,
 
     if len(path) < w:
         extension = astar(
-            instance.agents[i].current_pos,
+            path[-1],
             goal,
             instance.dist_tables[i],
             instance
@@ -41,7 +41,7 @@ def repair_length(*,
             raise ValueError(
                 f"Cannot extend path from {path[-1]} to {goal}."
             )
-        
+
         path.extend(extension[1:])
 
     path[:] = path[:w]

@@ -4,6 +4,8 @@ from src.mapf_instance import MAPFInstance
 from src.mapf_utils import (Position,
                             Path,
                             Individual)
+from .problem import MapfProblem
+from pymoo.core.mutation import Mutation
 from random import Random
 
 def uniform_mutation_selection(k: int, ind: Individual, rng: Random) -> list[int]:
@@ -149,3 +151,25 @@ def waypoint_mutation(*,
     )
 
     return mutated 
+
+class MapfMutation(Mutation):
+    def __init__(self, k=1, radius=3, prob=1.0):
+        super().__init__(prob=prob)
+        self.k = k
+        self.radius = radius
+
+    def _do(self, problem: MapfProblem, X, **kwargs):
+        Y = X.copy()
+
+        for i in range(len(Y)):
+            Y[i, 0] = waypoint_mutation(
+                ind=Y[i, 0],
+                instance=problem.instance,
+                rng=problem.rng,
+                w=problem.w,
+                k=self.k,
+                radius=self.radius
+            )
+
+        return Y
+
